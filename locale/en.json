@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Terminal panel prompt",
+    "description": "Removes the password and one-time-code input warning from the terminal panel's system-prompt guidance. Other terminal guidance remains unchanged."
+  }
+}

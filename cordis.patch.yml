@@ -1,0 +1,4 @@
+- insert:
+    - id: local-terminal-panel-prompt
+      name: '@local/dsh-terminal-panel-prompt'
+      config: {}
