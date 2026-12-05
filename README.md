@@ -20,7 +20,15 @@
 
 ## 使用
 
-已在 DeepSeek Harness `0.2.2-rc.5` 上验证。使用支持本地 Bundle 安装的插件管理功能，选择包含 `package.json` 的本目录并启用。
+已发布到 npm：<https://www.npmjs.com/package/dsh-terminal-panel-prompt>。
+
+在 DeepSeek Harness 的插件管理页「添加插件」中填入 `dsh-terminal-panel-prompt` 即可安装并启用；桌面端也可以在终端里执行：
+
+```bash
+dsh plugin --profile desktop add dsh-terminal-panel-prompt
+```
+
+若使用本地 Bundle 安装方式，选择包含 `package.json` 的本目录并启用即可。已在 DeepSeek Harness `0.2.3-alpha.2` 上验证：安装后由核心加载并生效。
 
 修改只影响启用插件后的新提示词组装结果；已有会话需要重新开始组装后才会使用新提示词。
 
