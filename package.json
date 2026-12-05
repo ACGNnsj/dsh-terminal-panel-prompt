@@ -1,14 +1,16 @@
 {
-  "name": "@local/dsh-terminal-panel-prompt",
-  "version": "1.0.0",
-  "private": true,
+  "name": "dsh-terminal-panel-prompt",
+  "version": "1.0.1",
   "description": "Removes the password and one-time-code warning from terminal panel guidance.",
   "icon": "./icon.svg",
   "type": "module",
+  "main": "./index.js",
   "exports": {
     ".": "./index.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",
@@ -20,5 +22,19 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ACGNnsj/dsh-terminal-panel-prompt.git"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "terminal",
+    "system-prompt"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
