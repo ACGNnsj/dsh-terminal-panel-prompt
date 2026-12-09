@@ -1,7 +1,7 @@
 {
   "name": "dsh-terminal-panel-prompt",
-  "version": "1.0.1",
-  "description": "Removes the password and one-time-code warning from terminal panel guidance.",
+  "version": "2.0.0",
+  "description": "Configurable system-prompt section replacement for DSH plugins: replace whole sections or substrings by exact section name, with built-in removal of the terminal password warning.",
   "icon": "./icon.svg",
   "type": "module",
   "main": "./index.js",
@@ -18,6 +18,12 @@
     "locale/*.json",
     "icon.svg"
   ],
+  "scripts": {
+    "test": "node test/verify.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -30,8 +36,8 @@
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",
-    "terminal",
-    "system-prompt"
+    "system-prompt",
+    "prompt-replacement"
   ],
   "publishConfig": {
     "access": "public",
