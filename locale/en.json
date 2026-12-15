@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Terminal panel prompt",
-    "description": "Removes the password and one-time-code input warning from the terminal panel's system-prompt guidance. Other terminal guidance remains unchanged."
+    "description": "Configurable system-prompt section replacement for DSH plugins: replace whole sections or substrings, or remove them by exact section name; built-in default removes the terminal password warning."
   }
 }
