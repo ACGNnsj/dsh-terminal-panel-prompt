@@ -28,6 +28,19 @@ const BUILTIN_RULES = [
 
 const ACTIONS = new Set(['replace-section', 'replace-substring', 'remove-substring'])
 
+// Newer schemastery resolves `.volatile()` fields to detached references:
+// plain frozen objects exposing `get()` and a shared write symbol, rather
+// than the underlying value itself. Unwrap that protocol before validating
+// so `config.rules` is treated the same way by older and newer hosts. When
+// no rules were configured, the reference yields no value; treat that as an
+// empty list (with no user config the built-in rule still applies).
+function unwrapRules(rules) {
+  if (rules !== null && typeof rules === 'object' && Symbol.for('cosmokit.volatile.write') in rules && typeof rules.get === 'function') {
+    return rules.get()
+  }
+  return rules
+}
+
 // The schema is what gives the config a settings surface. `@deepseek-ai/schemastery`
 // default-exports the builder (no named `Schema`), so pick whichever shape
 // actually has `.object`. A soft import keeps this module importable without a
@@ -65,11 +78,12 @@ export const Config = Schema === null
 // rule is a configuration error, not a no-hit: fail loudly here instead of
 // silently shipping a prompt the user did not intend.
 export function validateRules(rules) {
-  if (rules === undefined || rules === null) return []
-  if (!Array.isArray(rules)) {
+  const unwrapped = unwrapRules(rules)
+  if (unwrapped === undefined || unwrapped === null) return []
+  if (!Array.isArray(unwrapped)) {
     throw new TypeError('dsh-terminal-panel-prompt: config.rules must be an array')
   }
-  return rules.map((rule, index) => {
+  return unwrapped.map((rule, index) => {
     const at = `dsh-terminal-panel-prompt: config.rules[${index}]`
     if (rule === null || typeof rule !== 'object' || Array.isArray(rule)) {
       throw new TypeError(`${at}: each rule must be an object`)

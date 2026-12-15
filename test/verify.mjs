@@ -159,4 +159,35 @@ const ok = (label) => { passed += 1; console.log(`PASS ${label}`) }
   ok('7 user rules run after builtin; replacement is full')
 }
 
-console.log(`ALL PASS (${passed}/7 groups)`)
+// 8. Newer hosts resolve `.volatile()` fields to detached references
+//    ({ get(), [Symbol.for('cosmokit.volatile.write')]: ... }), not plain
+//    arrays. Unwrap them before validating; an empty reference (no user
+//    rules configured) means no user rules, builtin still applies.
+{
+  const volatileRef = (value) => Object.freeze({ get: () => value, [Symbol.for('cosmokit.volatile.write')]: () => {} })
+  const dispatch = mockPlugin({
+    rules: volatileRef([{ section: 'tool:pty-panel', action: 'replace-substring', find: 'visible terminals', replacement: 'VISIBLE TERMINALS [volatile-test]' }]),
+  })
+  const viaRef = await dispatch(baseAssembly())
+  const t1 = sectionOf(viaRef, 'tool:pty-panel').text
+  assert.ok(t1.includes('[volatile-test]'), 'volatile reference unwrapped and rule applied')
+  assert.ok(!t1.includes('passwords'), 'builtin still applies alongside volatile user rules')
+
+  const emptyDispatch = mockPlugin({ rules: volatileRef(undefined) })
+  const viaEmpty = await emptyDispatch(baseAssembly())
+  assert.equal(sectionOf(viaEmpty, 'tool:pty-panel').text, GUIDANCE_AFTER_BUILTIN)
+  ok('8 volatile config reference unwrapped; unset reference = no user rules')
+}
+
+// 9. Malformed rules inside a volatile reference still fail loudly at load
+//    naming the index (unwrapping does not soften validation).
+{
+  const volatileRef = (value) => Object.freeze({ get: () => value, [Symbol.for('cosmokit.volatile.write')]: () => {} })
+  assert.throws(
+    () => mockPlugin({ rules: volatileRef([{ section: 'x', action: 'bogus', replacement: 'y' }]) }),
+    /config\.rules\[0\]: unknown action/,
+  )
+  ok('9 malformed rules in volatile reference still throw naming the index')
+}
+
+console.log(`ALL PASS (${passed}/9 groups)`)
