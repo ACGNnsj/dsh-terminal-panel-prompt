@@ -13,6 +13,8 @@
 
 开箱生效（无需任何配置）：删除 `tool:pty-panel` 节中密码提醒句。它排在所有用户规则之前；若你的用户规则还改同一节，在它之后按序叠加。
 
+不需要这条内置规则时，在插件 `config` 里设 `disableBuiltin: true`：终端密码/验证码提醒会被保留。
+
 ## 配置规则（config.rules）
 
 在你的 profile bundle patch 中给本插件的 `config` 加 `rules` 数组（自带 patch 默认 `config: {}`，即只有内置规则）：

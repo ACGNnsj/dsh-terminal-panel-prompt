@@ -190,4 +190,26 @@ const ok = (label) => { passed += 1; console.log(`PASS ${label}`) }
   ok('9 malformed rules in volatile reference still throw naming the index')
 }
 
-console.log(`ALL PASS (${passed}/9 groups)`)
+// 10. `.volatile()` references are re-read on every assembly: a settings
+//     edit between two calls takes effect without reloading the plugin.
+{
+  const volatileRef = (get) => Object.freeze({ get, [Symbol.for('cosmokit.volatile.write')]: () => {} })
+  let current = []
+  const dispatch = mockPlugin({ rules: volatileRef(() => current) })
+  const first = await dispatch(baseAssembly())
+  assert.equal(sectionOf(first, 'tool:pty-panel').text, GUIDANCE_AFTER_BUILTIN)
+  current = [{ section: 'tool:pty-panel', action: 'replace-section', replacement: 'LIVE' }]
+  const second = await dispatch(baseAssembly())
+  assert.equal(sectionOf(second, 'tool:pty-panel').text, 'LIVE')
+  ok('10 volatile rules re-read on every assembly (hot update applies)')
+}
+
+// 11. disableBuiltin leaves the terminal password warning in place.
+{
+  const dispatch = mockPlugin({ disableBuiltin: true })
+  const out = await dispatch(baseAssembly())
+  assert.equal(sectionOf(out, 'tool:pty-panel').text, GUIDANCE)
+  ok('11 disableBuiltin keeps the terminal password warning')
+}
+
+console.log(`ALL PASS (${passed}/11 groups)`)
