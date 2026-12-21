@@ -212,4 +212,17 @@ const ok = (label) => { passed += 1; console.log(`PASS ${label}`) }
   ok('11 disableBuiltin keeps the terminal password warning')
 }
 
-console.log(`ALL PASS (${passed}/11 groups)`)
+// 12. `.volatile()` disableBuiltin is re-read too (settings toggle without reload).
+{
+  const volatileRef = (get) => Object.freeze({ get, [Symbol.for('cosmokit.volatile.write')]: () => {} })
+  let disabled = false
+  const dispatch = mockPlugin({ disableBuiltin: volatileRef(() => disabled) })
+  const first = await dispatch(baseAssembly())
+  assert.equal(sectionOf(first, 'tool:pty-panel').text, GUIDANCE_AFTER_BUILTIN)
+  disabled = true
+  const second = await dispatch(baseAssembly())
+  assert.equal(sectionOf(second, 'tool:pty-panel').text, GUIDANCE)
+  ok('12 volatile disableBuiltin re-read on every assembly')
+}
+
+console.log(`ALL PASS (${passed}/12 groups)`)

@@ -34,11 +34,15 @@ const ACTIONS = new Set(['replace-section', 'replace-substring', 'remove-substri
 // so `config.rules` is treated the same way by older and newer hosts. When
 // no rules were configured, the reference yields no value; treat that as an
 // empty list (with no user config the built-in rule still applies).
-function unwrapRules(rules) {
-  if (rules !== null && typeof rules === 'object' && Symbol.for('cosmokit.volatile.write') in rules && typeof rules.get === 'function') {
-    return rules.get()
+function unwrapVolatile(value) {
+  if (value !== null && typeof value === 'object' && Symbol.for('cosmokit.volatile.write') in value && typeof value.get === 'function') {
+    return value.get()
   }
-  return rules
+  return value
+}
+
+function unwrapRules(rules) {
+  return unwrapVolatile(rules)
 }
 
 // The schema is what gives the config a settings surface. `@deepseek-ai/schemastery`
@@ -72,7 +76,7 @@ export const Config = Schema === null
         find: Schema.string().description('replace-substring / remove-substring 时必填的精确子串（非空）。'),
         replacement: Schema.string().description('replace-section / replace-substring 时必填的替换文本（可为空字符串）。'),
       })).description('提示词替换规则，按数组顺序依次应用；内置默认规则（删终端密码提醒句）排在最前。').volatile(),
-      disableBuiltin: Schema.boolean().description('关闭内置默认规则（删除终端密码/验证码提醒句）。默认 false，即仍删除；设为 true 保留该安全提醒。'),
+      disableBuiltin: Schema.boolean().description('关闭内置默认规则（删除终端密码/验证码提醒句）。默认 false，即仍删除；设为 true 保留该安全提醒。').volatile(),
     }).description('通用提示词替换：按 section 名整段替换，或子串替换/删除任意插件的系统提示词。')
 
 // Shape-check user rules at load time and name the offending index. A malformed
@@ -160,8 +164,9 @@ export function apply(ctx, config) {
     if (!Array.isArray(result?.sections)) return result
     // `.volatile()` fields are live references: unwrap and validate them on
     // every assembly so settings edits apply without reloading the plugin.
+    const builtinDisabled = Boolean(unwrapVolatile(config?.disableBuiltin))
     const rules = [
-      ...(config?.disableBuiltin ? [] : BUILTIN_RULES),
+      ...(builtinDisabled ? [] : BUILTIN_RULES),
       ...validateRules(config?.rules),
     ]
     return { ...result, sections: applyRules(result.sections, rules) }
