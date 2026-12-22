@@ -1,6 +1,6 @@
 {
   "name": "dsh-terminal-panel-prompt",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "license": "MIT",
   "description": "Configurable system-prompt section replacement for DSH plugins: replace whole sections or substrings, or remove them by exact section name; built-in default removes the terminal password warning.",
   "icon": "./icon.svg",
