@@ -37,6 +37,10 @@
     "type": "git",
     "url": "git+https://github.com/ACGNnsj/dsh-terminal-panel-prompt.git"
   },
+  "homepage": "https://github.com/ACGNnsj/dsh-terminal-panel-prompt#readme",
+  "bugs": {
+    "url": "https://github.com/ACGNnsj/dsh-terminal-panel-prompt/issues"
+  },
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",
